@@ -1,0 +1,109 @@
+<main class="dashboard">
+  <section class="header">
+    <div>
+      <h1>User Dashboard</h1>
+      <p>Manage users and see the current role split.</p>
+    </div>
+    <button class="add-button" type="button" (click)="openUserForm()">Add User</button>
+  </section>
+
+  @if (roleCounts$ | async; as roleCounts) {
+  <section class="summary-grid">
+    <article class="summary-card summary-card--total">
+      <span>Total Users</span>
+      <strong>{{ totalUsers$ | async }}</strong>
+    </article>
+    @for (role of roles; track role) {
+    <article class="summary-card" [class]="'summary-card summary-card--' + role.toLowerCase()">
+      <span>{{ role }}</span>
+      <strong>{{ roleCounts[role] }}</strong>
+    </article>
+    }
+  </section>
+  }
+
+  <section class="filters">
+    <label>
+      <span>Search</span>
+      <input type="search" placeholder="Search by name or email" (input)="updateSearchText($event)" />
+    </label>
+
+    <label>
+      <span>Role</span>
+      <select (change)="updateRoleFilter($event)">
+        <option value="All">All roles</option>
+        @for (role of roles; track role) {
+        <option [value]="role">{{ role }}</option>
+        }
+      </select>
+    </label>
+  </section>
+
+  <section class="content-grid">
+    <article class="card table-card">
+      <div class="card__header">
+        <h2>Users</h2>
+      </div>
+
+      @if (filteredUsers$ | async; as users) {
+      @if (users.length) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th class="actions-heading">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users; track trackUser($index, user)) {
+            <tr>
+              <td>{{ user.name }}</td>
+              <td>{{ user.email }}</td>
+              <td><span [class]="roleClass(user.role)">{{ user.role }}</span></td>
+              <td>
+                <div class="row-actions">
+                  <button class="icon-action" type="button" aria-label="Edit user" title="Edit user"
+                    (click)="openUserForm(user)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M4 20h4.4L19.7 8.7l-4.4-4.4L4 15.6V20Zm2-3.6 9.3-9.3 1.6 1.6L7.6 18H6v-1.6ZM16.4 3.2l4.4 4.4.9-.9c.4-.4.4-1 0-1.4l-3-3c-.4-.4-1-.4-1.4 0l-.9.9Z" />
+                    </svg>
+                  </button>
+                  <button class="icon-action danger" type="button" aria-label="Delete user" title="Delete user"
+                    (click)="deleteUser(user)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        d="M7 21c-1.1 0-2-.9-2-2V7h14v12c0 1.1-.9 2-2 2H7ZM9 4h6l1 1h4v2H4V5h4l1-1Zm0 6v8h2v-8H9Zm4 0v8h2v-8h-2Z" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <div class="empty-state">
+        <h3>No users found</h3>
+        <p>Add a user or adjust the filters.</p>
+      </div>
+      }
+      }
+    </article>
+
+    <article class="card chart-card">
+      <div class="card__header">
+        <h2>Role Distribution</h2>
+      </div>
+      <div class="chart-shell">
+        <canvas #roleChart aria-label="Role distribution pie chart"></canvas>
+      </div>
+    </article>
+  </section>
+</main>
+
+<ng-container #modalHost></ng-container>
